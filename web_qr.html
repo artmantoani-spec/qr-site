@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Criador de QR (offline)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial; max-width: 720px; margin: 24px auto; padding: 12px;}
+    textarea, input { width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; }
+    button { padding: 8px 12px; border-radius:8px; }
+    #qrcode { margin-top: 12px; background:#fff; padding:8px; border:1px solid #ddd; display:inline-block; }
+  </style>
+</head>
+<body>
+  <h1>Criador de QR (100% offline)</h1>
+  <p>Digite o link ou texto abaixo e clique em <strong>Gerar QR</strong>.</p>
+  <textarea id="text" rows="3" placeholder="Digite aqui o link ou texto"></textarea>
+  <div>
+    <label for="size">Tamanho (px):</label>
+    <input id="size" type="number" value="300" min="50" max="2000" />
+  </div>
+  <button id="gen">Gerar QR</button>
+  <a id="download" style="display:none; margin-left:12px;">Baixar QR</a>
+  <div id="qrcode"></div>
+
+  <!-- Biblioteca qrcode.js -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <script>
+  let qrcode = null;
+  document.getElementById('gen').addEventListener('click', function(){
+    const text = document.getElementById('text').value;
+    const size = parseInt(document.getElementById('size').value) || 300;
+    if(!text){ alert('Digite o texto ou link'); return; }
+    const qrDiv = document.getElementById('qrcode');
+    qrDiv.innerHTML = '';
+    qrcode = new QRCode(qrDiv, {
+      text: text,
+      width: size,
+      height: size,
+      colorDark : "#000000",
+      colorLight : "#ffffff",
+      correctLevel : QRCode.CorrectLevel.H
+    });
+    // Criar botão de download
+    setTimeout(()=>{
+      try {
+        const img = qrDiv.querySelector('img') || qrDiv.querySelector('canvas');
+        if(img){
+          const dl = document.getElementById('download');
+          dl.href = img.src || img.toDataURL();
+          dl.download = 'qr.png';
+          dl.style.display = 'inline-block';
+          dl.textContent = 'Baixar QR';
+        }
+      } catch(e){}
+    },500);
+  });
+  </script>
+</body>
+</html>
